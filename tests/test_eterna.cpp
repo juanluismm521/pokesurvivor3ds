@@ -80,16 +80,46 @@ TEST_CASE("Eternatus: la partida es la misma en dos consolas (determinista)") {
   CHECK(a->eterna.happened);
 }
 
-TEST_CASE("dificultad: más vida y daño de los enemigos; premio ×1,5 y desbloqueo al vencer a Eternatus") {
+TEST_CASE("dificultad: Normal asequible, Difícil = Normal de la web, Pesadilla = Difícil de la web; premio ×1,5 y desbloqueo al vencer a Eternatus") {
   std::unique_ptr<Game> g(new Game());
   RunConfig c; c.dex = 25; c.seed = 4; c.judged = 1;
-  g->start_run(c);
-  const Scale3 n = enemies_scale(*g, 300);
+  Scale3 sc[DF_COUNT], bs[DF_COUNT];
+  EnemyDef boss; boss.idx = 1; boss.hp = 1000; boss.dmg = 10;
+  for (int d = 0; d < DF_COUNT; ++d) {
+    c.diff = uint8_t(d);
+    g->start_run(c);
+    sc[d] = enemies_scale(*g, 300);
+    bs[d] = enemies_boss_scale(*g, 300, boss);
+  }
+  // Difícil: los números del Normal de la web (las curvas de difficulty.js sin tocar)
+  CHECK(diff_mob_hp(DF_HARD, 300, 1) == doctest::Approx(diff_curve(DC_CROWD, 300) / kDiffFieldK / diff_spawn_k(300)));
+  CHECK(diff_mob_dmg(DF_HARD, 300) == doctest::Approx(diff_curve(DC_DMG, 300)));
+  CHECK(diff_guard(DF_HARD) == doctest::Approx(kDiffGuard.player));
+  // Pesadilla: el Difícil de la web (×1,4 vida, ×1,25 daño), también en jefes y en los golpes en %
+  CHECK(sc[DF_NIGHTMARE].hp == doctest::Approx(sc[DF_HARD].hp * kDiffModes[1].hp));
+  CHECK(sc[DF_NIGHTMARE].dmg == doctest::Approx(sc[DF_HARD].dmg * kDiffModes[1].dmg));
+  CHECK(bs[DF_NIGHTMARE].hp == doctest::Approx(bs[DF_HARD].hp * kDiffModes[1].hp));
+  CHECK(diff_dmg_k(DF_NIGHTMARE) == doctest::Approx(kDiffModes[1].dmg));
+  CHECK(diff_guard(DF_NIGHTMARE) == doctest::Approx(kDiffGuard.player));
+  CHECK(diff_judge_k(DF_HARD) == 1.0);
+  CHECK(diff_judge_k(DF_NIGHTMARE) == 1.0);
+  // Normal: menos vida y daño que el Normal de la web, jefes más flojos y golpes más pequeños
+  CHECK(sc[DF_NORMAL].hp < sc[DF_HARD].hp * 0.8f);
+  CHECK(sc[DF_NORMAL].dmg < sc[DF_HARD].dmg * 0.7f);
+  CHECK(bs[DF_NORMAL].hp < bs[DF_HARD].hp * 0.7f);
+  CHECK(diff_dmg_k(DF_NORMAL) < 0.7);
+  CHECK(diff_judge_k(DF_NORMAL) < 0.7);
+  CHECK(diff_guard(DF_NORMAL) < diff_guard(DF_HARD));
+  // El tope de un golpe: el 20 % de tu vida en Normal, el 30 % en Difícil (lo de la web)
+  for (int d = 0; d < DF_COUNT; ++d) {
+    c.diff = uint8_t(d);
+    g->start_run(c);
+    Player& p = g->pl();
+    p.invuln = 0; p.dodge = 0; p.abil = -1; p.hp = p.max_hp;
+    player_hurt(*g, p, p.max_hp * 5, T_NONE);
+    CHECK(p.max_hp - p.hp == doctest::Approx(p.max_hp * diff_guard(d)).epsilon(0.01));
+  }
   c.diff = DF_HARD;
-  g->start_run(c);
-  const Scale3 h = enemies_scale(*g, 300);
-  CHECK(h.hp == doctest::Approx(n.hp * 1.4f));
-  CHECK(h.dmg == doctest::Approx(n.dmg * 1.25f));
   // Premio: ×1,5 en Difícil
   std::unique_ptr<Save> s(new Save());
   s->reset();

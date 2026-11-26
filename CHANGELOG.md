@@ -5,6 +5,18 @@ Cada commit con cambios para el jugador sube la versión (`src/core/version.h`):
 (1.0.0) sólo cuando lo decida el dueño. La build (número que sale en
 Ajustes → Actualizaciones) es el número de commits de `main`.
 
+## 1.0.4 — 2026-11-26
+- **La dificultad Normal vuelve a ser asequible** (desde la Gran Actualización costaba mucho): los
+  enemigos tienen un 25 % menos de vida; los jefes, los legendarios de la grieta, Eternatus y Arceus
+  con sus legendarios, un 40 % menos; todo pega un 40 % menos (también los golpes de Eternatus, de
+  los legendarios y de la Sentencia que quitan parte de tu vida) y ningún golpe normal te quita más
+  del 20 % de la vida (antes, el 30 %); el toque de Arceus en la Sentencia, también un 40 % menos.
+  El desafío semanal, que se juega en Normal, también se vuelve más asequible.
+- **Difícil y Pesadilla, un paso más arriba:** Difícil es ahora el Normal de antes y Pesadilla, el
+  Difícil de antes. Los premios (×1,5 y ×2 en monedas y tickets) y lo que ya tenías desbloqueado no
+  cambian.
+- En grupo, todas las consolas tienen que tener esta versión para verse en la sala.
+
 ## 1.0.3 — 2026-11-17
 - **Arceus, pasable con cualquier Pokémon en el modo rápido** (con todas las mejoras, un Pokémon
   normal tardaba 6–9 minutos en ganar, y Mewtwo 3): en la Sentencia, sus legendarios y Arceus tienen

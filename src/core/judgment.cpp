@@ -199,7 +199,8 @@ void fight(Game& g) {
   const float t = float(g.time);
   const float floor_ = (3200 + t * 9) * 0.35f * coop_scale_hp(g.team_size());
   // (modo rápido: con un mínimo más bajo, quick_floor_k)
-  j.base = std::fmax(floor_ * (g.cfg.mode == MODE_QUICK ? quick_floor_k(g) : 1.0f), single_dps(g) * 3);
+  // (y en Normal, menos: diff_judge_k)
+  j.base = std::fmax(floor_ * (g.cfg.mode == MODE_QUICK ? quick_floor_k(g) : 1.0f), single_dps(g) * 3) * float(diff_judge_k(g.cfg.diff));
   j.dealt = 0;
   j.can_win = g.cfg.mode == MODE_QUICK;
   j.open = j.won = j.wipe = false; j.won_t = 0;
@@ -349,7 +350,7 @@ void plate_shot(Game& g, float a, int type) {
   Projectile* s = proj_spawn(g);
   if (!s) return;
   s->x = j.ax; s->y = j.ay - j.abody_h * 0.5f; s->vx = std::cos(a) * 165; s->vy = std::sin(a) * 165;
-  s->dmg = (n ? sum / n : 200) * 0.09f * kDiffModes[g.cfg.diff].dmg; s->r = 9; s->life = 6; s->friendly = false;
+  s->dmg = (n ? sum / n : 200) * 0.09f * float(diff_dmg_k(g.cfg.diff)); s->r = 9; s->life = 6; s->friendly = false;
   s->color = kTypeColor[type]; s->mtype = int8_t(type); s->mcat = CAT_SPECIAL;
   s->has_vis = true; s->vis_proj = kTypeShape[type]; s->vis_pal = int8_t(type);
 }
@@ -527,7 +528,7 @@ static void spokes_tick(Game& g, float dt) {
         if (dist2(xs[q], ys[q], p.x, p.y) >= hit * hit) continue;
         j.spoke_safe = SP_SAFE;
         p.invuln = 0;
-        player_hurt(g, p, p.max_hp * SP_PCT * kDiffModes[g.cfg.diff].dmg, T_NONE, true);
+        player_hurt(g, p, p.max_hp * SP_PCT * float(diff_dmg_k(g.cfg.diff)), T_NONE, true);
         // fuera del carril (hacia fuera, o hacia dentro si fuera ya no cabe)
         const float R = L.r * TS, off = SP_R + 10 + p.r;
         float to = d >= R ? R + off : R - off;
@@ -555,7 +556,9 @@ void touch(Game& g, Player& pl) {
     j.ax += dx * QUICK_RECOIL; j.ay += dy * QUICK_RECOIL;
   }
   pl.invuln = 0;
-  player_hurt(g, pl, pl.max_hp * touch_pct(j.arena_t, j.can_win ? QUICK_TOUCH : TOUCH), T_NONE, true);
+  // (la web no lo cambia con la dificultad; en Normal, menos: diff_dmg_k, sin pasar de lo de la web)
+  const float base = (j.can_win ? QUICK_TOUCH : TOUCH) * float(std::fmin(1.0, diff_dmg_k(g.cfg.diff)));
+  player_hurt(g, pl, pl.max_hp * touch_pct(j.arena_t, base), T_NONE, true);
   g.camera.kick(0.6f);
   g.fx.ring(pl.x, pl.y, 6, 70, GOLD, 0.4f, 4);
   j.aanim.play(A_ATTACK, 1.4f);

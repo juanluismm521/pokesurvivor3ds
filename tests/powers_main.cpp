@@ -53,7 +53,7 @@ int main(int argc, char** argv) {
           if (set) {
             if (c.stone && p.item != IT_MEGA_A && gg.state == ST_PLAYING) player_equip(gg, p, IT_MEGA_A);   // (aunque el bot coja otro)
             if (!c.stone && is_mega_stone(p.item) && gg.state == ST_PLAYING) player_equip(gg, p, IT_NONE);
-            dsum += (p.dmg_dealt - d0) / diff_mob_hp(0, gg.time, 1); d0 = p.dmg_dealt;
+            dsum += (p.dmg_dealt - d0) / diff_mob_hp(DF_HARD, gg.time, 1); d0 = p.dmg_dealt;
             if (last_hp >= 0 && p.hp < last_hp) h += (last_hp - p.hp) / std::fmax(1.0f, p.max_hp);
             last_hp = p.hp;
           }

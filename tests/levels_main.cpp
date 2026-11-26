@@ -42,8 +42,8 @@ int main(int argc, char** argv) {
           int alive = 0;
           for (const Enemy& e : gg.enemies) if (!e.dead) alive++;
           crowd[b] += alive; lv[b] += p.level; smp[b] += 1;
-          // (daño por segundo, en «enemigos normales» de ese momento: el de la web, sin el factor del port)
-          dps[b] += (p.dmg_dealt - last_dmg) * 60 / diff_mob_hp(0, gg.time, 1);
+          // (daño por segundo, en «enemigos normales» de ese momento: los del Normal de la web = Difícil del port, sin el factor del port)
+          dps[b] += (p.dmg_dealt - last_dmg) * 60 / diff_mob_hp(DF_HARD, gg.time, 1);
           if (last_hp >= 0 && p.hp < last_hp) hurt[b] += (last_hp - p.hp) / std::fmax(1.0f, p.max_hp);
         }
         last_hp = p.hp; last_dmg = p.dmg_dealt;

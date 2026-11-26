@@ -157,8 +157,13 @@ TEST_CASE("dorado: tabla de tipos") {
 TEST_CASE("dorado: experiencia, escalado y apuntado") {
   const Json& g = golden();
   for (size_t l = 0; l < g["xpFor"].size(); ++l) CHECK(xp_for_web(int(l) + 1) == float(g["xpFor"][l].as_num()));
-  // Equilibrio (difficulty.js de la web nueva)
+  // Equilibrio (difficulty.js de la web nueva). Las fórmulas son las de la web; lo que cambia en el
+  // port es la tabla de cada dificultad (diff.h), así que aquí se pone la de la web (modos de la web).
   REQUIRE(g["diff"].size() > 0);
+  float keep[5][DF_COUNT];
+  float* const tab[5] = {g_diff_hp, g_diff_big, g_diff_judge, g_diff_dmg, g_diff_guard};
+  for (int k = 0; k < 5; ++k) for (int m = 0; m < DF_COUNT; ++m) keep[k][m] = tab[k][m];
+  for (int m = 0; m < DF_COUNT; ++m) { g_diff_hp[m] = g_diff_big[m] = g_diff_judge[m] = kDiffModes[m].hp; g_diff_dmg[m] = kDiffModes[m].dmg; }
   for (size_t i = 0; i < g["diff"].size(); ++i) {
     const Json& s = g["diff"][i];
     const int mode = int(s[0].as_int()), n = int(s[2].as_int()), idx = int(s[3].as_int());
@@ -176,6 +181,7 @@ TEST_CASE("dorado: experiencia, escalado y apuntado") {
     CHECK(diff_eterna_hp(mode, n) == doctest::Approx(s[14].as_num()).epsilon(1e-6));
     CHECK(diff_judge_hp(mode, n) == doctest::Approx(s[15].as_num()).epsilon(1e-6));
   }
+  for (int k = 0; k < 5; ++k) for (int m = 0; m < DF_COUNT; ++m) tab[k][m] = keep[k][m];
   for (size_t i = 0; i < g["dir"].size(); ++i) CHECK(dir_from_angle(float(g["dir"][i][0].as_num())) == g["dir"][i][1].as_int());
 }
 

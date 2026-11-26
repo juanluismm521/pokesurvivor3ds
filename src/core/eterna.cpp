@@ -66,7 +66,7 @@ Player* nearest(Game& g, float x, float y) {
 }
 
 // % de la vida que quita cada golpe (enfurecido, ×1,3; la dificultad lo multiplica).
-float pct(Game& g, float k) { return std::fmin(0.62f, k * (E(g).enraged ? 1.3f : 1) * kDiffModes[g.cfg.diff].dmg); }
+float pct(Game& g, float k) { return std::fmin(0.62f, k * (E(g).enraged ? 1.3f : 1) * float(diff_dmg_k(g.cfg.diff))); }
 
 float avg_max_hp(Game& g) {
   float s = 0; int n = 0;
@@ -106,7 +106,7 @@ void shot(Game& g, Enemy& e, float a, float sp, float k = 1) {
   Projectile* s = proj_spawn(g);
   if (!s) return;
   s->x = e.x; s->y = e.y - e.body_h * 0.35f; s->vx = std::cos(a) * sp; s->vy = std::sin(a) * sp;
-  s->dmg = avg_max_hp(g) * 0.11f * k * (E(g).enraged ? 1.3f : 1) * kDiffModes[g.cfg.diff].dmg;
+  s->dmg = avg_max_hp(g) * 0.11f * k * (E(g).enraged ? 1.3f : 1) * float(diff_dmg_k(g.cfg.diff));
   s->r = 9; s->life = 4; s->friendly = false; s->color = RED;
   s->mtype = T_DRAGON; s->mcat = CAT_SPECIAL;
   s->has_vis = true; s->vis_proj = kTypeShape[T_DRAGON]; s->vis_pal = T_DRAGON;
@@ -419,7 +419,7 @@ void finish(Game& g) {
 
 void hurt_pct(Game& g, Player& p, float k, int type) {
   p.invuln = 0;
-  player_hurt(g, p, p.max_hp * k * kDiffModes[g.cfg.diff].dmg, type, true);
+  player_hurt(g, p, p.max_hp * k * float(diff_dmg_k(g.cfg.diff)), type, true);
 }
 
 void fight(Game& g, float dt) {

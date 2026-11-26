@@ -528,7 +528,7 @@ void riftboss_update(Game& g, Enemy& e, float dt) {
           if (!p.active || p.dead) continue;
           if (covered(g, g.rift.ax, g.rift.ay, p)) { g.fx.dmg_text(p.x, p.y - p.body_h - 8, "¡A salvo!", 0x7dffb0); continue; }
           p.invuln = 0;
-          player_hurt(g, p, std::fmax(base_dmg(g) * 3, p.max_hp * std::fmin(0.62f, kDiffModes[g.cfg.diff].dmg * 0.42f)), b.type, true);
+          player_hurt(g, p, std::fmax(base_dmg(g) * 3, p.max_hp * std::fmin(0.62f, float(diff_dmg_k(g.cfg.diff)) * 0.42f)), b.type, true);
         }
       }
       if (b.ult_t >= 5.1f) { e.immune = false; e.anim.play(A_HURT, 1, true); set_state(g, 5); }

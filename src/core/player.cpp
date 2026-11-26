@@ -357,8 +357,8 @@ void player_hurt(Game& g, Player& p, float amount, int type, bool pure, int cat)
   bool close = false;
   for (int j = 0; j < p.slot_n[p.active_slot]; ++j) { const int k = p.moves[p.slots[p.active_slot][j]].kind(); if (k == K_MELEE || k == K_PUNCH || k == K_SCISSOR) close = true; }
   float d = pure ? std::fmax(1.0f, amount) : std::fmax(1.0f, amount * (1 - player_reduction(p)) * (close ? 0.75f : 1));
-  // Un golpe no quita más del 30 % de tu vida (Diff.GUARD.player; lo puro de la Sentencia, sí).
-  if (!pure) d = std::fmin(d, std::fmax(1.0f, p.max_hp * kDiffGuard.player));
+  // Un golpe no quita más del 30 % de tu vida (Diff.GUARD.player; en Normal, del 20 %: diff_guard; lo puro de la Sentencia, sí).
+  if (!pure) d = std::fmin(d, std::fmax(1.0f, p.max_hp * diff_guard(g.cfg.diff)));
   p.hp -= d;
   p.invuln = 0.45f;
   p.flash = 0.14f;

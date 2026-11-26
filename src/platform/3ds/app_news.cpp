@@ -38,6 +38,11 @@ struct NewsItem {
 };
 
 const NewsItem kNews[] = {
+    {"Versión 1.0.4 · ¡Un Normal asequible!", 0, nullptr, nullptr},
+    {nullptr, NI_HEART, "Normal, asequible otra vez",
+     "Enemigos, jefes, legendarios, Eternatus y Arceus con menos vida y menos daño. Y ningún golpe te quita más del 20 % de la vida."},
+    {nullptr, NI_FAST, "Difícil y Pesadilla suben",
+     "Difícil es ahora el Normal de antes y Pesadilla, el Difícil de antes. Los premios y lo desbloqueado no cambian."},
     {"Versión 1.0.3 · ¡Arceus, con cualquiera!", 0, nullptr, nullptr},
     {nullptr, NI_M_ARCEUS, "Arceus, para todos",
      "Sus legendarios y Arceus tienen menos vida, y aún menos si llegas con poco nivel. Ya no hace falta Mewtwo: con mejoras, se gana."},
@@ -197,7 +202,7 @@ int parade(int16_t* out) {
 }
 
 // Las novedades de ahora: si no se han visto, se abren solas una vez.
-constexpr const char* kNewsVersion = "1.0.3";
+constexpr const char* kNewsVersion = "1.0.4";
 
 const uint32_t kRainbow[6] = {0xff5f6d, 0xffd23f, 0x5fe08a, 0x5fc8ff, 0xc47bff, 0xff8ad8};
 

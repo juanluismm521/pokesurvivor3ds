@@ -313,7 +313,7 @@ TEST_CASE("listas: quitar un índice que ya no está no hace nada (nunca n < 0)"
 // cada 0,9 s: tres toques en tres segundos. Ahora no corre más que tú, toca el 25 % y retrocede.
 TEST_CASE("modo rápido: Arceus no te alcanza corriendo y su toque no se encadena") {
   std::unique_ptr<Game> g(new Game());
-  RunConfig c; c.dex = 150; c.seed = 33; c.judged = 1; c.demo_time = 1195; c.mode = MODE_QUICK;
+  RunConfig c; c.dex = 150; c.seed = 33; c.judged = 1; c.demo_time = 1195; c.mode = MODE_QUICK; c.diff = DF_HARD;   // (lo de la web)
   for (int u = 0; u < UP_COUNT; ++u) c.upgrades[u] = kUpgrades[u].max;
   g->debug_immortal = true;
   g->start_run(c);
@@ -349,13 +349,28 @@ TEST_CASE("modo rápido: Arceus no te alcanza corriendo y su toque no se encaden
     p.invuln = 0;
   }
   CHECK(touches == 1);
+  // En Normal, el toque quita menos (×diff_dmg_k).
+  g->cfg.diff = DF_NORMAL;
+  g->judg.touch_cd = 0; g->judg.acd = 99; g->judg.acast = -1;
+  p.hp = p.max_hp; p.invuln = 0; p.guard_t = 0;
+  g->judg.ax = p.x; g->judg.ay = p.y;
+  touches = 0; last = p.hp;
+  for (int i = 0; i < 60; ++i) {
+    g->judg.acd = 99; g->judg.acast = -1;
+    Input in{}; g->step(&in);
+    if (p.hp < last - p.max_hp * 0.08f) { touches++; CHECK((last - p.hp) / p.max_hp == doctest::Approx(0.25 * diff_dmg_k(DF_NORMAL)).epsilon(0.05)); }
+    last = p.hp;
+    p.invuln = 0;
+  }
+  CHECK(touches == 1);
 }
 
 TEST_CASE("modo rápido: legendarios y Arceus con menos vida mínima, y menos aún si llegas flojo") {
-  // La misma partida, en el modo normal y en el rápido, con el nivel fijo al empezar la Sentencia.
-  auto base_at = [](int mode, int level) {
+  // La misma partida, en el modo normal y en el rápido, con el nivel fijo al empezar la Sentencia
+  // (en Difícil, que es el Normal de la web; en Normal, todo eso ×diff_judge_k).
+  auto base_at = [](int mode, int level, int diff = DF_HARD) {
     std::unique_ptr<Game> g(new Game());
-    RunConfig c; c.dex = 25; c.seed = 8; c.judged = 1; c.mode = uint8_t(mode);
+    RunConfig c; c.dex = 25; c.seed = 8; c.judged = 1; c.mode = uint8_t(mode); c.diff = uint8_t(diff);
     c.demo_time = mode == MODE_QUICK ? 1195 : 1795;
     g->debug_immortal = true;
     g->start_run(c);
@@ -372,4 +387,7 @@ TEST_CASE("modo rápido: legendarios y Arceus con menos vida mínima, y menos a�
   CHECK(normal.first >= normal.second * 0.999f);            // (normal: como en la web)
   CHECK(fuerte.first == doctest::Approx(fuerte.second * 0.6f).epsilon(0.01));
   CHECK(flojo.first == doctest::Approx(flojo.second * 0.3f).epsilon(0.01));   // (nivel 12: la mitad, el tope)
+  const auto facil = base_at(MODE_QUICK, 40, DF_NORMAL), facil_n = base_at(0, 40, DF_NORMAL);
+  CHECK(facil.first == doctest::Approx(fuerte.first * diff_judge_k(DF_NORMAL)).epsilon(0.01));
+  CHECK(facil_n.first == doctest::Approx(normal.first * diff_judge_k(DF_NORMAL)).epsilon(0.01));
 }
